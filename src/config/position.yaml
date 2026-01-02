@@ -1,0 +1,10 @@
+initial_tranche_pct: 0.40
+max_tranches: 4
+
+tranche_sequence:
+  - 0.40
+  - 0.25
+  - 0.20
+  - 0.15
+
+break_even_after_tranche: 3

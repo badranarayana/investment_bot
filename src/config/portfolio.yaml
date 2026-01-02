@@ -1,0 +1,15 @@
+max_positions: 10
+max_capital_usage_pct: 0.80
+
+max_exposure_per_symbol: 0.20
+max_exposure_per_sector: 0.40
+
+drawdown_levels:
+  normal: 0.00
+  caution: 0.05
+  risk_off: 0.10
+
+risk_state_position_multiplier:
+  normal: 1.0
+  caution: 0.5
+  risk_off: 0.0

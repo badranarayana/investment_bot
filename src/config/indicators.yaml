@@ -1,0 +1,9 @@
+default_periods:
+  atr: 14
+  adx: 14
+  rsi: 14
+  sma: 20
+  ema: 20
+
+cache_enabled: true
+cache_max_size: 500

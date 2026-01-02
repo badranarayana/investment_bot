@@ -1,0 +1,12 @@
+mode: PAPER
+
+order_timeout_seconds: 30
+max_retries: 2
+
+paper:
+  slippage_pct: 0.001
+  commission_pct: 0.0003
+
+live:
+  require_exchange_ack: true
+  require_fill_confirmation: true
