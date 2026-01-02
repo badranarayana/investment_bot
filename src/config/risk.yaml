@@ -1,0 +1,5 @@
+risk_per_trade: 0.01
+max_open_risk: 0.06
+max_risk_per_symbol: 0.02
+max_open_trades: 10
+lot_size: 1
