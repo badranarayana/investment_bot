@@ -20,6 +20,7 @@ from core.portfolio.models import PortfolioDecision, PortfolioState, PositionSna
 from core.portfolio.portfolio_manager import evaluate_portfolio_state
 from core.position.config import load_position_config
 from core.position.position_sizer import build_position_plan
+from core.position.models import PositionState, TrancheState
 from core.risk.config import load_risk_config
 from core.risk.models import PortfolioState as RiskPortfolioState
 from core.risk.models import RiskDecision, TradeDirection, TradeRequest
@@ -30,12 +31,21 @@ from data.market.models import Candle, Timeframe
 from data.market.ohlc_store import OHLCStore
 from execution.execution_engine import ExecutionEngine
 from execution.models import ExecutionOrder, ExecutionOrderType, ExecutionSide
+import strategies.implementations.position_management_strategy  # noqa: F401
+from strategies.position_management_context import (
+    ManagedPosition,
+    PositionManagementConfig,
+    PositionManagementContext,
+    StopMethod,
+    set_position_management_context,
+)
 from strategies.signal import Signal
 from strategies.strategy_engine import run_strategies
 
 
 _STRATEGY_INDICATORS = {
     "breakout": {"adx"},
+    "position_management": {"atr", "psar"},
     "pullback": {"adx", "rsi", "ema_20", "ema_50"},
     "trend_continuation": {"adx", "rsi", "ema_50"},
 }
@@ -101,8 +111,12 @@ class IndicatorEngineAdapter:
 
     def compute(self, candles: Sequence[Candle]) -> Mapping[str, Sequence[float | None]]:
         results: dict[str, list[float | None]] = {}
+        if "atr" in self._indicators:
+            results.update(self._engine.get_indicator(candles, "atr"))
         if "adx" in self._indicators:
             results.update(self._engine.get_indicator(candles, "adx"))
+        if "psar" in self._indicators:
+            results.update(self._engine.get_indicator(candles, "psar"))
         if "rsi" in self._indicators:
             results.update(self._engine.get_indicator(candles, "rsi"))
         if "ema_20" in self._indicators:
@@ -277,6 +291,41 @@ def _build_sample_candles(symbol: str, start: datetime, count: int) -> list[Cand
     return candles
 
 
+class InMemoryPositionBook:
+    def __init__(self, positions: Sequence[ManagedPosition]) -> None:
+        self._positions = tuple(positions)
+
+    def positions(self) -> Sequence[ManagedPosition]:
+        return self._positions
+
+
+def _seed_managed_position(
+    symbol: str,
+    entry_price: float,
+    stop_price: float,
+    direction: TradeDirection,
+    max_quantity: int,
+) -> ManagedPosition:
+    config = load_position_config()
+    plan = build_position_plan(symbol, max_quantity, config.tranche_sequence)
+    first_quantity = plan.tranche_quantity(1)
+    tranche = TrancheState(tranche_number=1, quantity=first_quantity, entry_price=entry_price)
+    state = PositionState(
+        symbol=symbol,
+        total_quantity=first_quantity,
+        avg_entry_price=entry_price,
+        open_tranches=(tranche,),
+    )
+    return ManagedPosition(
+        symbol=symbol,
+        plan=plan,
+        state=state,
+        direction=direction,
+        stop_price=stop_price,
+        last_tranche_timestamp=None,
+    )
+
+
 def main(strategy_name: str = "breakout") -> None:
     symbol = "RELIANCE"
     start = datetime(2024, 1, 1, tzinfo=timezone.utc)
@@ -289,6 +338,28 @@ def main(strategy_name: str = "breakout") -> None:
     if strategy_name not in _STRATEGY_INDICATORS:
         raise ValueError(f"Unknown strategy '{strategy_name}'.")
     enabled_strategies = [strategy_name]
+    if "position_management" not in enabled_strategies:
+        enabled_strategies.append("position_management")
+
+    seed_entry_price = candles[10].close
+    seed_stop_price = max(1.0, seed_entry_price - 10.0)
+    position_book = InMemoryPositionBook(
+        [
+            _seed_managed_position(
+                symbol=symbol,
+                entry_price=seed_entry_price,
+                stop_price=seed_stop_price,
+                direction=TradeDirection.LONG,
+                max_quantity=100,
+            )
+        ]
+    )
+    set_position_management_context(
+        PositionManagementContext(
+            positions_provider=position_book.positions,
+            config=PositionManagementConfig(stop_method=StopMethod.ATR),
+        )
+    )
     market_data = MarketDataEngine(store, Timeframe.DAILY, candles[0].timestamp)
     indicator_engine = IndicatorEngineAdapter(IndicatorEngine(), enabled_strategies)
     strategy_engine = StrategyEngineAdapter(enabled_strategies)
