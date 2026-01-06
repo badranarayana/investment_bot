@@ -277,7 +277,7 @@ def _build_sample_candles(symbol: str, start: datetime, count: int) -> list[Cand
     return candles
 
 
-def main() -> None:
+def main(strategy_name: str = "breakout") -> None:
     symbol = "RELIANCE"
     start = datetime(2024, 1, 1, tzinfo=timezone.utc)
     candles = _build_sample_candles(symbol, start, 60)
@@ -286,7 +286,9 @@ def main() -> None:
     store = OHLCStore()
     store.add_candles(candles)
 
-    enabled_strategies = ["breakout", "pullback", "trend_continuation"]
+    if strategy_name not in _STRATEGY_INDICATORS:
+        raise ValueError(f"Unknown strategy '{strategy_name}'.")
+    enabled_strategies = [strategy_name]
     market_data = MarketDataEngine(store, Timeframe.DAILY, candles[0].timestamp)
     indicator_engine = IndicatorEngineAdapter(IndicatorEngine(), enabled_strategies)
     strategy_engine = StrategyEngineAdapter(enabled_strategies)
