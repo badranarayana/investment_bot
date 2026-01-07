@@ -1,0 +1,50 @@
+import { Position } from "../types";
+
+type PositionsTableProps = {
+  positions: Position[];
+};
+
+export function PositionsTable({ positions }: PositionsTableProps) {
+  if (positions.length === 0) {
+    return <div className="empty-state">No positions yet.</div>;
+  }
+
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Dir</th>
+            <th>Entry</th>
+            <th>Stop</th>
+            <th>Qty</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {positions.map((position, index) => (
+            <tr key={`${position.symbol}-${position.timestamp}-${index}`}>
+              <td>{position.symbol}</td>
+              <td className={`pill pill--${position.direction.toLowerCase()}`}>
+                {position.direction}
+              </td>
+              <td>{position.entry_price}</td>
+              <td>{position.stop_price}</td>
+              <td>{position.initial_quantity}</td>
+              <td>{formatTime(position.timestamp)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function formatTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  return date.toLocaleString();
+}
