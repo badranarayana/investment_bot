@@ -37,3 +37,12 @@ automatic signaling ,risk management and order management
 │ State / Logs       │
 └────────────────────┘
 
+
+
+backend server:
+python -m uvicorn dashboard_api.app:app --app-dir src --reload
+
+fronend server:
+cd ui
+npm install
+npm run dev

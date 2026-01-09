@@ -4,11 +4,16 @@ type PanelProps = {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  className?: string;
 };
 
-export function Panel({ title, subtitle, children }: PanelProps) {
+export function Panel({ title, subtitle, children, className }: PanelProps) {
+  const classes = ["panel"];
+  if (className) {
+    classes.push(className);
+  }
   return (
-    <section className="panel">
+    <section className={classes.join(" ")}>
       <header className="panel__header">
         <div>
           <h2>{title}</h2>

@@ -19,3 +19,16 @@ export async function getJson<T>(path: string): Promise<T> {
   }
   return (await response.json()) as T;
 }
+
+export async function postJson<T, B>(path: string, body: B): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const message = await response.text();
+    throw new ApiError(message || "Request failed", response.status);
+  }
+  return (await response.json()) as T;
+}

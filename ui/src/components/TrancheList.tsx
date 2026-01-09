@@ -10,7 +10,11 @@ export function TrancheList({ tranches }: TrancheListProps) {
   }
 
   return (
-    <div className="tranche-list">
+    <div
+      className={`tranche-list ${
+        tranches.length > 5 ? "tranche-list--two" : ""
+      }`}
+    >
       {tranches.map((tranche, index) => (
         <div className="tranche-card" key={`${tranche.symbol}-${index}`}>
           <div className="tranche-card__head">

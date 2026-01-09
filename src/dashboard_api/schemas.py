@@ -16,6 +16,7 @@ class SignalDTO(BaseModel):
     timestamp: str
     tags: List[str]
     strategy_name: str
+    portfolio_id: str | None = None
 
 
 class PositionDTO(BaseModel):
@@ -27,6 +28,8 @@ class PositionDTO(BaseModel):
     max_quantity: int
     initial_quantity: int
     timestamp: str
+    status: str = "OPEN"
+    portfolio_id: str | None = None
 
 
 class OrderDTO(BaseModel):
@@ -37,6 +40,7 @@ class OrderDTO(BaseModel):
     quantity: int
     tag: str
     timestamp: str
+    portfolio_id: str | None = None
 
 
 class TrancheDTO(BaseModel):
@@ -46,6 +50,7 @@ class TrancheDTO(BaseModel):
     stop_price: float
     timestamp: str
     strategy_name: str
+    portfolio_id: str | None = None
 
 
 class RiskSnapshot(BaseModel):
@@ -71,3 +76,57 @@ class ErrorResponse(BaseModel):
 class RawList(BaseModel):
     items: List[Any]
 
+
+class PortfolioOption(BaseModel):
+    id: str
+    name: str
+
+
+class BrokerCredentials(BaseModel):
+    api_key: str
+    secret: str
+    token: str
+
+
+class PortfolioCreate(BaseModel):
+    name: str
+    amount: float
+    broker: BrokerCredentials
+
+
+class PortfolioDetail(BaseModel):
+    id: str
+    name: str
+    amount: float
+    broker: BrokerCredentials
+    created_at: str
+
+
+class BacktestRequest(BaseModel):
+    strategy: str
+    symbol: str | None = None
+    start_date: str | None = None
+    end_date: str | None = None
+    capital: float
+    portfolio_id: str | None = None
+
+
+class BacktestMetrics(BaseModel):
+    total_return_pct: float
+    cagr_pct: float
+    max_drawdown_pct: float
+    win_rate_pct: float
+    trades: int
+    avg_hold_days: float
+
+
+class BacktestPoint(BaseModel):
+    timestamp: str
+    equity: float
+    drawdown_pct: float
+
+
+class BacktestResult(BaseModel):
+    request: BacktestRequest
+    metrics: BacktestMetrics
+    equity_curve: List[BacktestPoint]

@@ -7,6 +7,7 @@ export type Signal = {
   timestamp: string;
   tags: string[];
   strategy_name: string;
+  portfolio_id?: string;
 };
 
 export type Position = {
@@ -18,6 +19,8 @@ export type Position = {
   max_quantity: number;
   initial_quantity: number;
   timestamp: string;
+  status: string;
+  portfolio_id?: string;
 };
 
 export type Order = {
@@ -28,6 +31,7 @@ export type Order = {
   quantity: number;
   tag: string;
   timestamp: string;
+  portfolio_id?: string;
 };
 
 export type Tranche = {
@@ -37,6 +41,7 @@ export type Tranche = {
   stop_price: number;
   timestamp: string;
   strategy_name: string;
+  portfolio_id?: string;
 };
 
 export type RiskSnapshot = {
@@ -49,4 +54,59 @@ export type RiskSnapshot = {
 export type PortfolioSnapshot = {
   risk_state: string | null;
   decisions: Record<string, unknown>[];
+};
+
+export type PortfolioOption = {
+  id: string;
+  name: string;
+};
+
+export type BrokerCredentials = {
+  api_key: string;
+  secret: string;
+  token: string;
+};
+
+export type PortfolioCreate = {
+  name: string;
+  amount: number;
+  broker: BrokerCredentials;
+};
+
+export type PortfolioDetail = {
+  id: string;
+  name: string;
+  amount: number;
+  broker: BrokerCredentials;
+  created_at: string;
+};
+
+export type BacktestRequest = {
+  strategy: string;
+  symbol?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  capital: number;
+  portfolio_id?: string | null;
+};
+
+export type BacktestMetrics = {
+  total_return_pct: number;
+  cagr_pct: number;
+  max_drawdown_pct: number;
+  win_rate_pct: number;
+  trades: number;
+  avg_hold_days: number;
+};
+
+export type BacktestPoint = {
+  timestamp: string;
+  equity: number;
+  drawdown_pct: number;
+};
+
+export type BacktestResult = {
+  request: BacktestRequest;
+  metrics: BacktestMetrics;
+  equity_curve: BacktestPoint[];
 };
