@@ -8,6 +8,7 @@ from typing import Sequence, Tuple
 from .config import load_position_config
 from .models import PositionPlan
 
+# TODO: need to revist in future
 
 def _normalise_tranche_sequence(sequence: Sequence[float]) -> Tuple[float, ...]:
     if sequence is None:

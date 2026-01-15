@@ -107,6 +107,8 @@ class BacktestRequest(BaseModel):
     symbol: str | None = None
     start_date: str | None = None
     end_date: str | None = None
+    timeframe: str | None = None
+    data_source: str | None = None
     capital: float
     portfolio_id: str | None = None
 

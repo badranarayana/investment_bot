@@ -86,6 +86,8 @@ export type BacktestRequest = {
   symbol?: string | null;
   start_date?: string | null;
   end_date?: string | null;
+  timeframe?: string | null;
+  data_source?: string | null;
   capital: number;
   portfolio_id?: string | null;
 };

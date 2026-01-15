@@ -38,6 +38,7 @@ def run_backtest(
     end_date: datetime,
     config: BacktestConfig,
 ) -> BacktestResult:
+    import pdb;pdb.set_trace()
     if not symbols:
         raise ValueError("Symbols list cannot be empty.")
     if config.initial_capital <= 0:

@@ -21,7 +21,8 @@ import {
   Tranche,
 } from "./types";
 
-const REFRESH_MS = 5000;
+// 5000
+const REFRESH_MS = 100000;
 type ChartPoint = {
   x: number;
   y: number;
@@ -121,6 +122,9 @@ export default function App() {
   const [backtestSymbol, setBacktestSymbol] = useState("");
   const [backtestStart, setBacktestStart] = useState("");
   const [backtestEnd, setBacktestEnd] = useState("");
+  const [backtestTimeframe, setBacktestTimeframe] = useState("DAILY");
+  const [backtestDataSource, setBacktestDataSource] =
+    useState("synthetic");
   const [backtestCapital, setBacktestCapital] = useState("100000");
   const [backtestResult, setBacktestResult] =
     useState<BacktestResult | null>(null);
@@ -662,6 +666,8 @@ export default function App() {
           symbol: backtestSymbol.trim() || null,
           start_date: backtestStart || null,
           end_date: backtestEnd || null,
+          timeframe: backtestTimeframe,
+          data_source: backtestDataSource,
           capital,
           portfolio_id: portfolioId,
         };
@@ -682,10 +688,12 @@ export default function App() {
     },
     [
       backtestCapital,
+      backtestDataSource,
       backtestEnd,
       backtestStart,
       backtestStrategy,
       backtestSymbol,
+      backtestTimeframe,
       portfolioId,
     ]
   );
@@ -1145,6 +1153,19 @@ export default function App() {
                       </select>
                     </div>
                     <div className="form-field">
+                      <label htmlFor="backtest-data-source">Data Source</label>
+                      <select
+                        id="backtest-data-source"
+                        value={backtestDataSource}
+                        onChange={(event) =>
+                          setBacktestDataSource(event.target.value)
+                        }
+                      >
+                        <option value="synthetic">Synthetic</option>
+                        <option value="zerodha">Zerodha</option>
+                      </select>
+                    </div>
+                    <div className="form-field">
                       <label htmlFor="backtest-symbol">Symbol</label>
                       <input
                         id="backtest-symbol"
@@ -1155,6 +1176,24 @@ export default function App() {
                           setBacktestSymbol(event.target.value)
                         }
                       />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="backtest-timeframe">Timeframe</label>
+                      <select
+                        id="backtest-timeframe"
+                        value={backtestTimeframe}
+                        onChange={(event) =>
+                          setBacktestTimeframe(event.target.value)
+                        }
+                      >
+                        {["INTRADAY", "DAILY", "WEEKLY", "MONTHLY"].map(
+                          (option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          )
+                        )}
+                      </select>
                     </div>
                     <div className="form-field">
                       <label htmlFor="backtest-start">Start Date</label>

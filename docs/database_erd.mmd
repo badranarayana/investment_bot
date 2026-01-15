@@ -1,0 +1,38 @@
+﻿erDiagram
+  portfolios ||--o{ broker_credentials : has
+  portfolios ||--o{ run_sessions : runs
+  run_sessions ||--o{ run_cycles : cycles
+  run_sessions ||--o{ run_strategies : uses
+  strategies ||--o{ run_strategies : included_in
+  strategies ||--o{ strategy_configurations : has
+  portfolios ||--o{ strategy_configurations : portfolio_scope
+  run_sessions ||--o{ strategy_configurations : run_scope
+  run_cycles ||--o{ signals : emits
+  strategies ||--o{ signals : origin
+  strategy_configurations ||--o{ signals : config
+  signals ||--|| risk_decisions : evaluated
+  risk_decisions ||--|| position_intents : sized
+  position_intents ||--|| portfolio_decisions : validated
+  portfolios ||--o{ positions : holds
+  strategies ||--o{ positions : uses
+  strategy_configurations ||--o{ positions : configured_by
+  positions ||--o{ position_tranches : split
+  positions ||--o{ stop_loss_events : stops
+  position_tranches ||--o{ stop_loss_events : tranche_stops
+  position_intents ||--o{ trades : leads_to
+  trades ||--o{ orders : creates
+  orders ||--o{ execution_results : results
+  portfolios ||--o{ orders : owns
+  portfolios ||--o{ trades : owns
+  run_sessions ||--o{ event_log : logs
+  portfolios ||--o{ backtests : backtests
+  backtests ||--|| backtest_metrics : metrics
+  backtests ||--o{ backtest_trades : trades
+  backtests ||--o{ backtest_equity_points : equity
+
+  candles {
+    TEXT symbol PK
+    TEXT timeframe PK
+    TEXT timestamp PK
+    TEXT source PK
+  }

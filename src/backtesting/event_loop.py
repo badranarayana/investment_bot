@@ -18,6 +18,7 @@ class EventContext:
     index: int
     total: int
     state: MutableMapping[str, object]
+    next_candle: Candle | None = None
 
 
 @dataclass
@@ -71,12 +72,14 @@ def run_event_loop(
     for _, symbol, idx in timeline:
         candles = candles_by_symbol[symbol]
         candle = candles[idx]
+        next_candle = candles[idx + 1] if idx + 1 < len(candles) else None
         context = EventContext(
             symbol=symbol,
             candle=candle,
             index=idx,
             total=len(candles),
             state=state,
+            next_candle=next_candle,
         )
         _invoke(handlers.market_data, context)
         _invoke(handlers.indicators, context)

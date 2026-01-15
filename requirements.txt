@@ -2,3 +2,5 @@ fastapi==0.111.0
 pydantic==2.12.5
 uvicorn==0.30.1
 pytest==8.2.0
+kiteconnect==4.2.0
+SQLAlchemy==2.0.45

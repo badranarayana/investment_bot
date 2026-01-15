@@ -7,14 +7,24 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
-from system_runner import (
-    FileStateStore,
-    KillSwitch,
-    RuntimeMode,
-    SystemEngines,
-    SystemRunner,
-    SystemRunnerConfig,
-)
+try:
+    from app.system_runner import (
+        FileStateStore,
+        KillSwitch,
+        RuntimeMode,
+        SystemEngines,
+        SystemRunner,
+        SystemRunnerConfig,
+    )
+except ImportError:  # pragma: no cover - fallback for script execution
+    from system_runner import (
+        FileStateStore,
+        KillSwitch,
+        RuntimeMode,
+        SystemEngines,
+        SystemRunner,
+        SystemRunnerConfig,
+    )
 from core.portfolio.exposure_manager import check_sector_exposure, check_symbol_exposure
 from core.portfolio.models import PortfolioDecision, PortfolioState, PositionSnapshot
 from core.portfolio.portfolio_manager import evaluate_portfolio_state

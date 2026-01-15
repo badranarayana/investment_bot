@@ -79,7 +79,7 @@ class MockDataStore:
         if portfolio_id is None:
             return {
                 "risk_state": "MIXED",
-                "decisions": _flatten(snapshots),
+                "decisions": snapshots,
             }
         for snapshot in snapshots:
             if snapshot.get("portfolio_id") == portfolio_id:

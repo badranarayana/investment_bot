@@ -137,7 +137,7 @@ def evaluate_trade(
             total_open_risk / capital,
             symbol_open_risk / capital,
         )
-
+    # TODO: why hardcoded value
     if new_trade_risk > risk_amount + 1e-9:
         return _build_decision(
             False,
