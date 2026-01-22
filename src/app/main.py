@@ -6,21 +6,26 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
+import os
 
 try:
     from app.system_runner import (
+        DbStateStore,
         FileStateStore,
         KillSwitch,
         RuntimeMode,
+        RunSessionMetadata,
         SystemEngines,
         SystemRunner,
         SystemRunnerConfig,
     )
 except ImportError:  # pragma: no cover - fallback for script execution
     from system_runner import (
+        DbStateStore,
         FileStateStore,
         KillSwitch,
         RuntimeMode,
+        RunSessionMetadata,
         SystemEngines,
         SystemRunner,
         SystemRunnerConfig,
@@ -39,6 +44,7 @@ from data.indicators.indicator_engine import IndicatorEngine
 from data.market.data_validator import validate_candles
 from data.market.models import Candle, Timeframe
 from data.market.ohlc_store import OHLCStore
+from database.core import get_engine, get_session_factory
 from execution.execution_engine import ExecutionEngine
 from execution.models import ExecutionOrder, ExecutionOrderType, ExecutionSide
 import strategies.implementations.position_management_strategy  # noqa: F401
@@ -380,7 +386,21 @@ def main(strategy_name: str = "breakout") -> None:
     execution_engine = ExecutionEngine()
 
     log_dir = Path(__file__).resolve().parents[2] / "logs"
-    state_store = FileStateStore(log_dir)
+    use_db = os.getenv("INVESTMENT_BOT_USE_DB", "0").lower() in {"1", "true", "yes"}
+    if use_db:
+        session_factory = get_session_factory(get_engine())
+        state_store = DbStateStore(
+            session_factory,
+            RunSessionMetadata(
+                mode=RuntimeMode.BACKTEST,
+                timeframe=Timeframe.DAILY.value,
+                data_source="synthetic",
+                strategies=enabled_strategies,
+                metadata={"symbol": symbol},
+            ),
+        )
+    else:
+        state_store = FileStateStore(log_dir)
 
     runner = SystemRunner(
         SystemRunnerConfig(

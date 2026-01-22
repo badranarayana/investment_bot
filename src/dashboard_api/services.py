@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Iterable
+from typing import Callable, Iterable
 
 from datetime import datetime, timedelta, timezone
 import math
@@ -22,6 +22,8 @@ from app.system_runner import (
     InMemoryStateStore,
     KillSwitch,
     RuntimeMode,
+    RunSessionMetadata,
+    StateStore,
     SystemEngines,
     SystemRunner,
     SystemRunnerConfig,
@@ -50,6 +52,8 @@ from core.risk.config import load_risk_config
 
 from .mock_data import MockDataStore
 from .repositories import LogRepository
+
+StateStoreFactory = Callable[[RunSessionMetadata], StateStore]
 
 
 class SignalService:
@@ -232,8 +236,12 @@ class BacktestService:
     def __init__(self, mock_data: MockDataStore | None = None) -> None:
         self._mock_data = mock_data
 
-    def run(self, request: dict) -> dict:
-        return _run_backtest_request(request, self._mock_data)
+    def run(
+        self,
+        request: dict,
+        state_store_factory: StateStoreFactory | None = None,
+    ) -> dict:
+        return _run_backtest_request(request, self._mock_data, state_store_factory)
 
 
 _LOSSY_STRATEGIES = {"mean_revert", "short", "contrarian"}
@@ -475,6 +483,7 @@ def _run_pipeline_backtest(
     candles: list[Candle],
     capital: float,
     strategy: str,
+    state_store: StateStore | None = None,
 ) -> None:
     if not candles:
         return
@@ -502,6 +511,7 @@ def _run_pipeline_backtest(
     trade_engine = TradeEngineAdapter()
     execution_engine = _PipelineExecutionEngine()
 
+    state_store = state_store or InMemoryStateStore()
     runner = SystemRunner(
         SystemRunnerConfig(
             mode=RuntimeMode.BACKTEST,
@@ -515,7 +525,7 @@ def _run_pipeline_backtest(
                 trade_engine=trade_engine,
                 execution_engine=execution_engine,
             ),
-            state_store=InMemoryStateStore(),
+            state_store=state_store,
             kill_switch=KillSwitch(),
         )
     )
@@ -527,7 +537,11 @@ def _run_pipeline_backtest(
     wrapper.run([symbol], timestamps=[candle.timestamp for candle in candles])
 
 
-def _run_backtest_request(request: dict, mock_data: MockDataStore | None) -> dict:
+def _run_backtest_request(
+    request: dict,
+    mock_data: MockDataStore | None,
+    state_store_factory: StateStoreFactory | None,
+) -> dict:
     strategy = str(request.get("strategy") or "trend")
     symbol = str(request.get("symbol") or "TEST")
     now = datetime.now(timezone.utc)
@@ -561,7 +575,19 @@ def _run_backtest_request(request: dict, mock_data: MockDataStore | None) -> dic
         )
         drift_sign = -1.0 if force_loss else 1.0
         candles = _build_candles(symbol, timeframe, start_date, end_date, drift_sign)
-    _run_pipeline_backtest(symbol, timeframe, candles, capital, strategy)
+    state_store = None
+    if state_store_factory is not None:
+        state_store = state_store_factory(
+            RunSessionMetadata(
+                mode=RuntimeMode.BACKTEST,
+                portfolio_id=request.get("portfolio_id"),
+                timeframe=timeframe.value,
+                data_source=data_source,
+                strategies=[strategy, "position_management"],
+                metadata={"symbol": symbol},
+            )
+        )
+    _run_pipeline_backtest(symbol, timeframe, candles, capital, strategy, state_store=state_store)
 
     def provider(request_symbol, request_timeframe, start, end):
         if request_symbol != symbol:

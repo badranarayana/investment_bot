@@ -222,6 +222,7 @@ orders
   trade_id TEXT FK -> trades.id
   position_intent_id TEXT FK -> position_intents.id
   portfolio_id TEXT FK -> portfolios.id
+  external_order_id TEXT              -- broker/external order id
   symbol TEXT NOT NULL
   side TEXT NOT NULL
   order_type TEXT NOT NULL

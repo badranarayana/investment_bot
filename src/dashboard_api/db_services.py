@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from core.risk.config import load_risk_config
 from .services import BacktestService
+from app.system_runner import DbStateStore
+from database.core import get_session_factory
 from database.repositories import (
     BacktestRepository,
     OrderRepository,
@@ -242,7 +244,13 @@ class DbBacktestService:
         self._session = session
 
     def run(self, request: dict) -> dict:
-        result = self._base.run(request)
+        bind = self._session.get_bind()
+        session_factory = get_session_factory(bind) if bind is not None else get_session_factory()
+
+        def _state_store_factory(metadata):
+            return DbStateStore(session_factory, metadata)
+
+        result = self._base.run(request, state_store_factory=_state_store_factory)
         self._repo.save_result(request, result)
         self._session.commit()
         return result

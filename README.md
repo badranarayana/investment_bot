@@ -43,8 +43,6 @@ backend server:
 set ZERODHA_API_KEY=wa209ze5f9l80m2b
 set ZERODHA_ACCESS_TOKEN=BtfQ2RS2tS5N7sIfQI1ucTDuunrFKRo9 
 
-python -m uvicorn dashboard_api.app:app --app-dir src --reload
-
 fronend server:
 cd ui
 npm install

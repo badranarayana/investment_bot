@@ -47,14 +47,23 @@ class PipelineWrapper:
 
         provider = self._config.timestamp_provider or _utc_now
         cycles = 0
-        while True:
-            if should_stop and should_stop():
-                break
-            self._runner.run(symbols, [provider()])
-            cycles += 1
-            if self._config.max_cycles is not None and cycles >= self._config.max_cycles:
-                break
-            sleep(self._config.poll_interval_seconds)
+        started = False
+        try:
+            while True:
+                if should_stop and should_stop():
+                    break
+                timestamp = provider()
+                if not started:
+                    self._runner.start_run(started_at=timestamp)
+                    started = True
+                self._runner.run(symbols, [timestamp], manage_run_session=False)
+                cycles += 1
+                if self._config.max_cycles is not None and cycles >= self._config.max_cycles:
+                    break
+                sleep(self._config.poll_interval_seconds)
+        finally:
+            if started:
+                self._runner.end_run()
 
 
 def _utc_now() -> datetime:

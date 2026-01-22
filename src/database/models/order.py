@@ -17,6 +17,7 @@ class Order(Base, IdMixin):
     trade_id: Mapped[str | None] = mapped_column(sa.String(36), sa.ForeignKey("trades.id"))
     position_intent_id: Mapped[str | None] = mapped_column(sa.String(36), sa.ForeignKey("position_intents.id"))
     portfolio_id: Mapped[str | None] = mapped_column(sa.String(36), sa.ForeignKey("portfolios.id"))
+    external_order_id: Mapped[str | None] = mapped_column(sa.String(120))
     symbol: Mapped[str] = mapped_column(sa.String(50), nullable=False)
     side: Mapped[OrderSide] = mapped_column(
         sa.Enum(OrderSide, name="order_side", native_enum=False),
